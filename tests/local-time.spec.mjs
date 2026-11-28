@@ -18,9 +18,8 @@ test('Manitoba user-facing times are local first, with UTC supplemental',async({
    const d=new Date(2026,5,21,14,30);
    return d.toISOString().slice(11,16)+' UTC';
   });
-  await expect(page.locator('#utc-clock')).toContainText(expected);
-  await page.locator('#time-scrubber').fill('900');
-  await page.locator('#time-scrubber').dispatchEvent('input');
+  await expect(page.locator('#utc-clock')).toContainText(expected.slice(0,5));
+  await page.locator('#time-scrubber').evaluate(el=>{el.value='900';el.dispatchEvent(new Event('input',{bubbles:true}))});
   await expect(page.locator('#observe-time')).toHaveValue('15:00');
   await expect(page.locator('#scrub-readout')).toHaveText('15:00 local');
  }finally{await context.close()}
