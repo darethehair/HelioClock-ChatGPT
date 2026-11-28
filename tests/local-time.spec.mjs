@@ -42,3 +42,25 @@ test('winter local date retains its own civil day and offset',async({browser})=>
   await expect(page.locator('#utc-clock')).toContainText('04:15');
  }finally{await context.close()}
 });
+
+
+test('Almanac and Local Sun Map use 24-hour local clocks without AM/PM',async({browser})=>{
+ const context=await browser.newContext({timezoneId:'America/Winnipeg'});
+ try{
+  const page=await context.newPage();
+  await page.route('https://tile.openstreetmap.org/**',route=>route.abort());
+  await page.goto('http://127.0.0.1:8765/');
+  await page.locator('#observe-date').fill('2026-06-21');
+  await page.locator('#observe-time').fill('14:30');
+  await page.locator('#observe-time').dispatchEvent('change');
+  const almanac=page.locator('#almanac-content');
+  await expect(almanac).toContainText('Sunrise / sunset');
+  await expect(almanac).not.toContainText(/\\b(?:AM|PM)\\b/i);
+  const riseSet=almanac.locator('.almanac-row').filter({hasText:'Sunrise / sunset'});
+  await expect(riseSet).toContainText(/\\b\\d{2}:\\d{2}:\\d{2}\\b/);
+  const readout=page.locator('#local-sun-readout');
+  await expect(readout).toContainText('Times use device timezone');
+  await expect(readout).not.toContainText(/\\b(?:AM|PM)\\b/i);
+  await expect(readout).toContainText(/\\b\\d{2}:\\d{2}\\b/);
+ }finally{await context.close()}
+});
