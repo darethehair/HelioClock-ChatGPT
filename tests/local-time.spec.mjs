@@ -55,12 +55,12 @@ test('Almanac and Local Sun Map use 24-hour local clocks without AM/PM',async({b
   await page.locator('#observe-time').dispatchEvent('change');
   const almanac=page.locator('#almanac-content');
   await expect(almanac).toContainText('Sunrise / sunset');
-  await expect(almanac).not.toContainText(/\\b(?:AM|PM)\\b/i);
+  await expect(almanac).not.toContainText(/\b(?:AM|PM)\b/i);
   const riseSet=almanac.locator('.almanac-row').filter({hasText:'Sunrise / sunset'});
-  await expect(riseSet).toContainText(/\\b\\d{2}:\\d{2}:\\d{2}\\b/);
+  await expect(riseSet).toContainText(/\b\d{2}:\d{2}:\d{2}\b/);
   const readout=page.locator('#local-sun-readout');
   await expect(readout).toContainText('Times use device timezone');
-  await expect(readout).not.toContainText(/\\b(?:AM|PM)\\b/i);
-  await expect(readout).toContainText(/\\b\\d{2}:\\d{2}\\b/);
+  await expect(readout).not.toContainText(/\b(?:AM|PM)\b/i);
+  await expect(readout).toContainText(/\b\d{2}:\d{2}\b/);
  }finally{await context.close()}
 });
