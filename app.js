@@ -45,7 +45,7 @@ function syncSolarTrailControls(){
  for(const e of document.querySelectorAll('[data-solar-trail-dots]'))e.checked=solarTrail.dots;
  for(const e of document.querySelectorAll('[data-solar-trail-line]'))e.checked=solarTrail.line;
  for(const e of document.querySelectorAll('[data-solar-trail-status]'))e.textContent=solarTrail.mode==='analemma'
-  ?'Year '+state.date.getUTCFullYear()+' · fixed '+state.date.toISOString().slice(11,16)+' UTC · 5-day sampling'
+  ?'Year '+state.date.getFullYear()+' · fixed '+localClock(state.date)+' local · 5-day sampling'
   :solarTrail.history.length+' recorded positions · Clear to discard';
 }
 for(const el of document.querySelectorAll('[data-solar-trail-enabled]'))el.addEventListener('change',()=>{
@@ -112,7 +112,19 @@ $('planet-trail-clear').addEventListener('click',()=>{
  planetTrail.history=[];planetTrail.lastRecorded=state.date.getTime();
  planetTrail.cacheKey=null;syncPlanetTrailControls();render();
 });
-const fmt=d=>d.toISOString().slice(0,10);
+// Device-local civil time is primary; UTC is supplemental on event displays.
+const localStamp=date=>date.toLocaleString('en-CA',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})+' local';
+const localClock=date=>date?date.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false}):'—';
+const secondaryUtc=date=>date?date.toISOString().slice(0,16).replace('T',' ')+' UTC':'—';
+const eventStamp=date=>localStamp(date)+' ('+secondaryUtc(date)+')';
+const fmt=date=>localParts(date).date;
+function sunEventsForDeviceDay(date,lat,lon){
+ const localNoon=new Date(date.getFullYear(),date.getMonth(),date.getDate(),12);
+ // The underlying solar calculation indexes UTC dates; find the transit
+ // nearest device-local noon to avoid a one-day shift at UTC boundaries.
+ return [-1,0,1].map(offset=>sunEvents(new Date(localNoon.getTime()+offset*86400000),lat,lon))
+  .sort((a,b)=>Math.abs(a.noon-localNoon)-Math.abs(b.noon-localNoon))[0];
+}
 let highlightedOrreryEvent=null;
 let fitSelectedComet=false;
 function updateOrreryEventChoices(){
@@ -126,12 +138,12 @@ function updateOrreryEventChoices(){
  highlightedOrreryEvent=null;
  $('orrery-event-status').textContent='Choose Previous or Next to find a planetary event.';
 }
-function setDateInputs(){$('observe-date').value=fmt(state.date);$('observe-time').value=utcTime(state.date)}
+function setDateInputs(){$('observe-date').value=fmt(state.date);$('observe-time').value=localClock(state.date)}
 const valid24HourTime=value=>/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(value);
 function selectDate(){
  const d=$('observe-date').value,t=$('observe-time').value;
  if(!d||!valid24HourTime(t)){notice('Enter time in 24-hour HH:MM format (00:00–23:59).');setDateInputs();return;}
- const next=new Date(d+'T'+t+':00Z');
+ const next=new Date(d+'T'+t+':00');
  if(!Number.isFinite(next.getTime()))return;
  pausePlayback();state.date=next;state.live=false;render();
 }
@@ -140,7 +152,7 @@ function notice(msg){$('message').hidden=!msg;$('message').textContent=msg||''}
 const provenanceMs=value=>typeof value==='number'?value:Date.parse(value||'');
 function sourceTimestamp(value){
  const ms=provenanceMs(value);
- return Number.isFinite(ms)?new Date(ms).toISOString().slice(0,16).replace('T',' ')+' UTC':'unknown';
+ return Number.isFinite(ms)?eventStamp(new Date(ms)):'unknown';
 }
 function sourceAge(value){
  const ms=provenanceMs(value);
@@ -188,7 +200,7 @@ let selectedCelestialObject=null;
 let followCelestialObject=false;
 let finderEventsCache={key:null,result:null};
 function selectedObjectEvents(object){
- const day=state.date.toISOString().slice(0,10);
+ const day=fmt(state.date);
  const key=[object.name,object.type,object.elements?.perihelion?.year||'',object.elements?.perihelion?.dayTT||'',day,state.lat,state.lon,state.usePrecession].join('|');
  if(finderEventsCache.key!==key){
   finderEventsCache={key,result:celestialDailyEvents(object,state.date,state.lat,state.lon,state.usePrecession)};
@@ -234,15 +246,15 @@ function renderCelestialFinder(){
  }
  const events=selectedObjectEvents(o);
  if(events){
-  const formatEvent=d=>d?d.toISOString().slice(11,16)+' UTC':'—';
+  const formatEvent=d=>d?localClock(d)+' local ('+d.toISOString().slice(11,16)+' UTC)':'—';
   const line=document.createElement('p');
   const rises=events.rises.map(formatEvent).join(', ')||'—';
   const sets=events.sets.map(formatEvent).join(', ')||'—';
   const transit=events.transit?formatEvent(events.transit.date)+' ('+events.transit.alt.toFixed(1)+'°)':'—';
   const status=events.horizonStatus==='always-above'?' · Always above horizon':events.horizonStatus==='always-below'?' · Always below horizon':'';
-  line.textContent=events.date.toISOString().slice(0,10)+' UTC · Rise '+rises+' · Upper transit '+transit+' · Set '+sets+status;
+  line.textContent='Rise '+rises+' · Upper transit '+transit+' · Set '+sets+status;
   const note=document.createElement('p');
-  note.textContent='Geometric 0° horizon · no refraction or terrain · UTC-day events';
+  note.textContent='Geometric 0° horizon · no refraction or terrain · calculation window: '+events.date.toISOString().slice(0,10)+' UTC day; times shown local first';
   detail.append(line,note);
  }
  const center=document.createElement('button');center.type='button';
@@ -346,7 +358,7 @@ function dot(c,x,y,r,color,glow=0){
  c.beginPath();c.arc(glyphScale===1?x:0,glyphScale===1?y:0,r,0,2*PI);c.fill();c.restore();
 }
 function daylightChart(){
- const year=state.date.getUTCFullYear();
+ const year=state.date.getFullYear();
  drawSolarYear($('daylight-chart'),{
   year,lat:state.lat,lon:state.lon,selectedDate:state.date,
   onSelect:date=>{
@@ -433,7 +445,7 @@ function navigateIssPass(direction,visibleOnly=false){
  const start=visibleOnly&&found.visibleStart?found.visibleStart:found.rise;
  state.date=new Date(start.getTime()+1000);
  state.live=false;setDateInputs();
- const utc=d=>d.toISOString().slice(0,16).replace('T',' ')+' UTC';
+ const utc=eventStamp;
  $('iss-pass-status').textContent=
   (visibleOnly?'Visible pass · ':'Orbital pass · ')+
   'Rise '+utc(found.rise)+' · '+
@@ -1033,7 +1045,7 @@ function drawMoon(){
    $('solar-eclipse-status').textContent='Simulated '+eclipse.kind+' solar eclipse · '+
     (eclipse.obscuration*100).toFixed(2)+'% obscuration · '+
     (eclipse.aboveHorizon?'Sun above horizon':'Sun below horizon')+' · '+
-    state.date.toISOString().slice(0,16).replace('T',' ')+' UTC';
+    eventStamp(state.date);
   }
   updateDiscViewport();
   return;
@@ -1052,7 +1064,7 @@ function drawMoon(){
   const fraction=(100*event.umbralFraction).toFixed(1);
   lunarStatus.textContent='Simulated '+event.kind+' lunar eclipse · '+fraction+
     '% lunar disc in umbra · penumbral shading illustrative · '+
-    state.date.toISOString().slice(0,16).replace('T',' ')+' UTC';
+    eventStamp(state.date);
  }
  const m=moon(state.date,state.lat,state.lon);
  $('moon-zoom-value').textContent=state.moonZoom.toFixed(1)+'×';
@@ -1311,7 +1323,7 @@ function orrery(){
  const selected=hitTargets.find(t=>t.name===selectedCelestialObject?.name);
  const selectedPlanet=selected?.type==='Planet'?planets.find(p=>p.name===selected.name):null;
  $('orrery-inspection').textContent=selected
-  ?selected.name+' · '+selected.type+' · '+selected.distanceAU.toFixed(3)+' AU from Sun · '+state.date.toISOString().slice(0,16).replace('T',' ')+' UTC'+
+  ?selected.name+' · '+selected.type+' · '+selected.distanceAU.toFixed(3)+' AU from Sun · '+eventStamp(state.date)+
    (selectedPlanet?' · ecliptic height '+(selectedPlanet.eclipticZ>=0?'+':'')+selectedPlanet.eclipticZ.toFixed(5)+' AU · Astronomy Engine ephemeris':' · approximate two-body orbit')
   :'Click or tap a plotted body to inspect its heliocentric position.';
  $('planet-legend').innerHTML=planets.map(p=>'<span style="color:'+p.color+'">● '+p.name+'</span>').join('');
@@ -1333,24 +1345,24 @@ function render(){
  syncSolarTrailControls();
  renderCelestialFinder();
  const s=sunHorizontal(state.date,state.lat,state.lon),m=moon(state.date,state.lat,state.lon);
- const ev=sunEvents(state.date,state.lat,state.lon);
- const tomorrow=new Date(Date.UTC(state.date.getUTCFullYear(),state.date.getUTCMonth(),state.date.getUTCDate()+1,12));
- const next=sunEvents(tomorrow,state.lat,state.lon);
+ const ev=sunEventsForDeviceDay(state.date,state.lat,state.lon);
+ const tomorrow=new Date(state.date.getFullYear(),state.date.getMonth(),state.date.getDate()+1,12);
+ const next=sunEventsForDeviceDay(tomorrow,state.lat,state.lon);
  const delta=Math.round((next.duration-ev.duration)*60);
  const paused=$('live-indicator');paused.classList.toggle('paused',!state.live);paused.innerHTML=state.live?'<i></i> LIVE SKY':'<i></i> TIME TRAVEL';
  $('utc-clock').textContent=state.date.toISOString().slice(11,19)+' UTC';
  updateLocalDisplay();
- $('date-label').textContent=state.date.toLocaleDateString('en-CA',{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'}).toUpperCase();
+ $('date-label').textContent=state.date.toLocaleDateString('en-CA',{year:'numeric',month:'long',day:'numeric'}).toUpperCase();
  $('place-summary').textContent=Math.abs(state.lat).toFixed(5)+'° '+(state.lat>=0?'N':'S')+'  ·  '+Math.abs(state.lon).toFixed(5)+'° '+(state.lon>=0?'E':'W');
- $('sunrise').textContent=ev.polar?(ev.polar==='day'?'ALL DAY':'NO SUNRISE'):utcTime(ev.sunrise);
- $('sunset').textContent=ev.polar?(ev.polar==='day'?'ALL DAY':'NO SUNSET'):utcTime(ev.sunset);
- $('solar-noon').textContent=utcTime(ev.noon);
+ $('sunrise').textContent=ev.polar?(ev.polar==='day'?'ALL DAY':'NO SUNRISE'):localClock(ev.sunrise);
+ $('sunset').textContent=ev.polar?(ev.polar==='day'?'ALL DAY':'NO SUNSET'):localClock(ev.sunset);
+ $('solar-noon').textContent=localClock(ev.noon);
  $('daylength').textContent='DAYLIGHT '+durationText(ev.duration);
- const start=ev.sunrise?((ev.sunrise.getUTCHours()+ev.sunrise.getUTCMinutes()/60)/24*100):0;
- const end=ev.sunset?((ev.sunset.getUTCHours()+ev.sunset.getUTCMinutes()/60)/24*100):ev.polar==='day'?100:0;
+ const start=ev.sunrise?((ev.sunrise.getHours()+ev.sunrise.getMinutes()/60)/24*100):0;
+ const end=ev.sunset?((ev.sunset.getHours()+ev.sunset.getMinutes()/60)/24*100):ev.polar==='day'?100:0;
  $('dayline').style.setProperty('--start',start+'%');
  $('dayline').style.setProperty('--end',(100-end)+'%');
- $('dayline-now').style.left=((state.date.getUTCHours()+state.date.getUTCMinutes()/60)/24*100)+'%';
+ $('dayline-now').style.left=((state.date.getHours()+state.date.getMinutes()/60)/24*100)+'%';
  $('solar-alt').textContent=s.alt.toFixed(1)+'°';
  renderSolarJourney(state.date,state.lat,state.lon,s.alt,sunHorizontal);
  $('hero-moon-phase').textContent=m.name+' · '+(m.illuminated*100).toFixed(0)+'%';
@@ -1366,8 +1378,8 @@ function render(){
  $('moon-alt').textContent=m.alt.toFixed(1)+'°';$('moon-az').textContent=m.az.toFixed(1)+'°';
  $('daylight-delta').textContent=(delta>0?'+':'')+delta+' min';
  $('observer').textContent=formatCoord(state.lat,'N','S')+' / '+formatCoord(state.lon,'E','W');
- $('time-scrubber').value=String(state.date.getUTCHours()*60+state.date.getUTCMinutes());
- $('scrub-readout').textContent=utcTime(state.date)+' UTC';
+ $('time-scrubber').value=String(state.date.getHours()*60+state.date.getMinutes());
+ $('scrub-readout').textContent=localClock(state.date)+' local';
  const hSid=sidereal(state.date,state.lon)/15;
  const sidTime=String(Math.floor(hSid)).padStart(2,'0')+':'+String(Math.floor(hSid%1*60)).padStart(2,'0')+':'+String(Math.floor(hSid*3600%60)).padStart(2,'0');
  $('sidereal-time').textContent=sidTime+' LMST';
@@ -1481,7 +1493,7 @@ for(const [id,minutes] of [['step-back-day',-1440],['step-back-hour',-60],['step
 $('time-scrubber').addEventListener('input',e=>{
  pausePlayback();
  const minutes=Number(e.target.value);
- state.date=new Date(Date.UTC(state.date.getUTCFullYear(),state.date.getUTCMonth(),state.date.getUTCDate(),Math.floor(minutes/60),minutes%60));
+ state.date=new Date(state.date.getFullYear(),state.date.getMonth(),state.date.getDate(),Math.floor(minutes/60),minutes%60);
  state.live=false;setDateInputs();render();
 });
 $('play-time').addEventListener('click',()=>togglePlayback(1));
@@ -1555,7 +1567,7 @@ for(const button of document.querySelectorAll('[data-event-direction]')){
    pausePlayback();state.live=false;state.date=found.date;setDateInputs();
    highlightedOrreryEvent=found;
    const label=eventOptions(planet).find(x=>x.value===kind).label;
-   $('orrery-event-status').textContent=planet+' · '+label+' · '+found.date.toISOString().slice(0,16).replace('T',' ')+' UTC · Earth distance '+found.distanceAU.toFixed(3)+' AU';
+   $('orrery-event-status').textContent=planet+' · '+label+' · '+eventStamp(found.date)+' · Earth distance '+found.distanceAU.toFixed(3)+' AU';
    render();
   }catch(error){$('orrery-event-status').textContent='Could not find event: '+String(error.message||error)}
  });
@@ -1747,7 +1759,7 @@ function showDisc(which){
 // Eclipse Explorer shares the global simulation clock, observer and existing
 // disc viewer. It never uses the present-day clock for past/future searches.
 let selectedEclipseEvent=null;
-const eclipseUTC=d=>d.toISOString().slice(0,16).replace('T',' ')+' UTC';
+const eclipseUTC=eventStamp;
 function updateEclipseFilters(){
  const lunar=$('eclipse-category').value==='lunar';
  const filter=$('eclipse-filter'),old=filter.value;
