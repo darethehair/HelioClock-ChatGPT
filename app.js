@@ -200,7 +200,7 @@ let selectedCelestialObject=null;
 let followCelestialObject=false;
 let finderEventsCache={key:null,result:null};
 function selectedObjectEvents(object){
- const day=fmt(state.date);
+ const day=state.date.toISOString().slice(0,10);
  const key=[object.name,object.type,object.elements?.perihelion?.year||'',object.elements?.perihelion?.dayTT||'',day,state.lat,state.lon,state.usePrecession].join('|');
  if(finderEventsCache.key!==key){
   finderEventsCache={key,result:celestialDailyEvents(object,state.date,state.lat,state.lon,state.usePrecession)};
@@ -545,7 +545,7 @@ function worldMap(){
    ?'ISS '+Math.abs(center.lat).toFixed(2)+'°'+(center.lat>=0?'N':'S')+
       ' / '+Math.abs(center.lon).toFixed(2)+'°'+(center.lon>=0?'E':'W')+
       ' · '+Math.round(center.heightKm)+' km altitude · '+center.speedKmS.toFixed(2)+' km/s'+
-      ' · epoch '+issModel.epoch.toISOString().slice(0,16).replace('T',' ')+' UTC'+
+      ' · epoch '+eventStamp(issModel.epoch)+
       ' · '+issStatus.ageDays.toFixed(1)+' d from epoch · '+issSourceStatus
    :'ISS propagation unavailable for this date';
  }else{
@@ -554,12 +554,12 @@ function worldMap(){
   $('iss-status').textContent=!issEnabled?'ISS ground track hidden':
    !issModel?'ISS elements unavailable · '+issSourceStatus:
    'ISS not plotted: date '+issStatus.ageDays.toFixed(1)+' days from element epoch ('+
-    issModel.epoch.toISOString().slice(0,10)+') · limit ±5 days; update elements or return to a nearby date';
+    eventStamp(issModel.epoch)+') · limit ±5 days; update elements or return to a nearby date';
  }
  const cloud=cloudStatus(),cloudEnabled=$('earth-clouds').checked;
  const cloudSource=cloud.status==='ready'
   ?'NASA GIBS · '+cloud.satellite+' VIIRS true-colour WMS · image dates '+cloud.day+
-   ' UTC · fetched '+sourceTimestamp(cloud.requested)+' ('+sourceAge(cloud.requested)+')'
+   ' (UTC imagery calendar) · fetched '+sourceTimestamp(cloud.requested)+' ('+sourceAge(cloud.requested)+')'
   :'NASA GIBS · NOAA-20/21 VIIRS true-colour WMS · no verified image date';
  $('earth-cloud-status').textContent=!cloudEnabled
   ?'Clouds off · '+(cloud.status==='ready'?'cached '+cloudSource:'NASA GIBS imagery not loaded')
