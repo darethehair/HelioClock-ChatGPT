@@ -642,9 +642,9 @@ test('dashboard controls work in Firefox',async({page})=>{
  });
  expect(texture).toEqual([2048,1024]);
  await page.locator('#time-scrubber').evaluate(el=>{el.value='720';el.dispatchEvent(new Event('input',{bubbles:true}));});
- await expect(page.locator('#scrub-readout')).toContainText('12:00 UTC');
+ await expect(page.locator('#scrub-readout')).toContainText('12:00 local');
  await page.locator('#step-forward-hour').click();
- await expect(page.locator('#scrub-readout')).toContainText('13:00 UTC');
+ await expect(page.locator('#scrub-readout')).toContainText('13:00 local');
  await page.locator('#sky-heading').evaluate(el=>{el.value='90';el.dispatchEvent(new Event('input',{bubbles:true}));});
  await expect(page.locator('#sky-heading')).toHaveValue('90');
  await page.locator('#show-stars').uncheck();
