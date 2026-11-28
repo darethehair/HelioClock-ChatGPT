@@ -2,6 +2,10 @@
   "description": "Curated HelioClock release highlights; add one entry whenever the application version changes. README milestone table is generated from these entries.",
   "releases": [
     {
+      "version": "v133",
+      "summary": "Present local civil date/time first throughout the dashboard, observation controls, day scrubber, solar event readouts and astronomy event statuses, with UTC supplementary. Align annual solar-trail samples and daylight-chart date selection with device-local time and add Winnipeg timezone regression tests."
+    },
+    {
       "version": "v132",
       "summary": "Unify fullscreen Controls across all eight dashboard panels on desktop and mobile, including Almanac and Observation Notes; move remaining optional Moon, chart, Earth, and local-map controls into hideable groups, with coverage regression tests."
     },
