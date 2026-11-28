@@ -151,7 +151,7 @@ export function drawSolarYear(canvas,{year,lat,lon,selectedDate,onSelect}){
   c.beginPath();c.arc(xx,n%2?g.bottom-6:g.top+6,3,0,Math.PI*2);c.fillStyle='#ffe2a1';c.fill();
  }
  c.restore();
- const index=clamp((Date.UTC(year,selectedDate.getUTCMonth(),selectedDate.getUTCDate())-Date.UTC(year,0,1))/86400000,0,days-1);
+ const index=clamp((Date.UTC(year,selectedDate.getMonth(),selectedDate.getDate())-Date.UTC(year,0,1))/86400000,0,days-1);
  const selected=data[index],markerX=x(index);
  drawLine(c,markerX,g.top,markerX,g.bottom,'#ffe4aa',1.4);
  // The selected instant is placed at its actual local mean solar hour.
@@ -186,15 +186,15 @@ export function drawSolarYear(canvas,{year,lat,lon,selectedDate,onSelect}){
  const summary=document.getElementById('solar-chart-readout');
  if(summary)summary.textContent=selected.levels.sun.allNight?'No sunrise / polar night':selected.levels.sun.allDay?'24-hour daylight':legend.join('   ·   ');
  const dayText=document.getElementById('solar-chart-date');
- if(dayText)dayText.textContent=selectedDate.toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+ if(dayText)dayText.textContent=selectedDate.toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric'});
  // A DOM overlay tracks pointer/touch inspection without repainting 365
  // solar bands on every pointer move. Clicking still selects that date.
  const seasonLabels=document.getElementById('solar-chart-seasons');
  if(seasonLabels)seasonLabels.replaceChildren(...seasons.map(event=>{
   const item=document.createElement('span');
   const name=document.createElement('strong');name.textContent=event.kind;
-  const date=document.createElement('span');date.textContent=event.date.toLocaleDateString('en-CA',{month:'short',day:'numeric',timeZone:'UTC'});
-  item.title=event.kind+' · '+event.date.toISOString().slice(0,16).replace('T',' ')+' UTC';
+  const date=document.createElement('span');date.textContent=event.date.toLocaleDateString('en-CA',{month:'short',day:'numeric'});
+  item.title=event.kind+' · '+event.date.toLocaleString('en-CA',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})+' local ('+event.date.toISOString().slice(0,16).replace('T',' ')+' UTC)';
   item.append(name,date);return item;
  }));
  const inspector=document.getElementById('solar-chart-inspector');
@@ -202,14 +202,14 @@ export function drawSolarYear(canvas,{year,lat,lon,selectedDate,onSelect}){
  const inspectionDetails=document.getElementById('solar-inspect-details');
  const inspectionGain=document.getElementById('solar-inspect-gain');
  const pointerLine=document.getElementById('solar-chart-inspection-line');
- const inspectDate=i=>new Date(Date.UTC(year,0,i+1,12));
+ const inspectDate=i=>new Date(year,0,i+1,12);
  const selectedIndex=index;
  function inspect(i){
   canvas.dataset.inspectIndex=String(i);
   const d=inspectDate(i),day=data[i];
   const previous=i?data[i-1]:dayBands(new Date(Date.UTC(year-1,11,31,12)),lat,lon);
   const gain=Math.round((day.daylight-previous.daylight)*3600);
-  if(inspectionDate)inspectionDate.textContent=d.toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+  if(inspectionDate)inspectionDate.textContent=d.toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric'});
   const sun=day.levels.sun,civil=day.levels.civil,nautical=day.levels.nautical,astro=day.levels.astronomical;
   const display=(level)=>level.allDay?'all day':level.allNight?'none':stamp(level.dawn)+'–'+stamp(level.dusk);
   if(inspectionDetails)inspectionDetails.textContent='Sun '+display(sun)+' · Civil '+display(civil)+' · Nautical '+display(nautical)+' · Astronomical '+display(astro)+' · Daylight '+dayLengthText(day.daylight)+' (mean solar time)';
@@ -230,13 +230,13 @@ export function drawSolarYear(canvas,{year,lat,lon,selectedDate,onSelect}){
  canvas.onclick=e=>{
   const i=indexAt(e);
   inspect(i);
-  if(e.pointerType!=='touch')onSelect(new Date(Date.UTC(year,0,i+1,selectedDate.getUTCHours(),selectedDate.getUTCMinutes())));
+  if(e.pointerType!=='touch')onSelect(new Date(year,0,i+1,selectedDate.getHours(),selectedDate.getMinutes()));
  };
  canvas.onpointerdown=e=>{if(e.pointerType==='touch')inspect(indexAt(e))};
  const choose=document.getElementById('solar-inspect-select');
  if(choose)choose.onclick=()=>{
   const i=Number(canvas.dataset.inspectIndex||selectedIndex);
-  onSelect(new Date(Date.UTC(year,0,i+1,selectedDate.getUTCHours(),selectedDate.getUTCMinutes())));
+  onSelect(new Date(year,0,i+1,selectedDate.getHours(),selectedDate.getMinutes()));
  };
  const stored=Number(canvas.dataset.inspectIndex);
  inspect(Number.isInteger(stored)&&stored>=0&&stored<days?stored:selectedIndex);
