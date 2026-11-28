@@ -168,7 +168,7 @@ export function createLocalSunMap({
   observerDot.style.left=anchor.x+'px';observerDot.style.top=anchor.y+'px';
   observerDot.style.display=anchor.x> -30&&anchor.x<w+30&&anchor.y> -30&&anchor.y<h+30?'block':'none';
   const degrees=(value,positive,negative)=>Math.abs(value).toFixed(4)+'° '+(value>=0?positive:negative);
-  const browserTime=d=>d.toLocaleTimeString('en-CA',{hour:'2-digit',minute:'2-digit'});
+  const browserTime=d=>d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false});
   const summaryWithTimes=filtered.map(e=>e.label+' '+Math.round(e.az)+'° ('+browserTime(e.date)+')').join(' · ');
   output.textContent=degrees(lat,'N','S')+' · '+degrees(lon,'E','W')+' · '+summaryWithTimes+
    ' · Times use device timezone';
