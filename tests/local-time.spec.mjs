@@ -37,6 +37,8 @@ test('winter local date retains its own civil day and offset',async({browser})=>
   await expect(page.locator('#observe-time')).toHaveValue('23:15');
   await expect(page.locator('#hero-local-time')).toHaveText('23:15');
   await expect(page.locator('#hero-local-date')).toContainText('December 31, 2026');
-  await expect(page.locator('#utc-clock')).toContainText('05:15');
+  // Manitoba has observed permanent UTC−5 (MBT) since November 2026.
+  // 23:15 on December 31 is 04:15 UTC on January 1.
+  await expect(page.locator('#utc-clock')).toContainText('04:15');
  }finally{await context.close()}
 });
