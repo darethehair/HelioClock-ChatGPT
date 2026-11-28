@@ -107,7 +107,7 @@ HelioClock is an **educational and exploratory** application, **not** a navigati
 | Sky overlays | Coordinate grids, ecliptic, named constellations, 107 classified Messier deep-sky objects, and Vieira Milky Way contour fills. Contour shading is an illustrative area treatment, not calibrated surface brightness. |
 | Earth | NASA Blue Marble texture and calculated solar illumination, qualitative live satellite-cloud overlay and NOAA space weather when connected. Simulated eclipse shadows and tracks are approximate: historical central paths and totality boundaries are not calibrated to high-precision NASA Besselian elements. Political boundaries and place names are bundled, simplified geographic references rather than current authoritative jurisdictional records. |
 | Orrery | Planet positions and alignment dates use Astronomy Engine. Planet sizes are schematic; 3D orbital guides sample heliocentric positions over approximate orbital periods rather than using precision osculating-orbit plots. Calculated geometric heliocentric conjunction/opposition dates may differ slightly from apparent alignments as seen on Earth. |
-| Timezones | Civil time and DST follow the browser/device's IANA timezone rules. The observer coordinates alone do not establish the corresponding legal timezone. The annual daylight chart uses local **mean solar** time; sunrise/solar noon/sunset in the hero summary are labelled **UTC**. |
+| Timezones | Civil time and DST follow the browser/device's IANA timezone rules. The observer coordinates alone do not establish the corresponding legal timezone. The annual daylight chart deliberately uses **local mean solar time** (LMT), which differs from civil clock time. Sunrise, solar noon, sunset, time controls and event readouts prioritize **device-local civil time**, with UTC only as supplementary information. |
 
 ## Data, imagery and acknowledgements
 
@@ -129,6 +129,7 @@ Release highlights are curated in [`release-notes.json`](release-notes.json). Wh
 
 | Release | Highlights |
 | --- | --- |
+| **v133** | Present local civil date/time first throughout the dashboard, observation controls, day scrubber, solar event readouts and astronomy event statuses, with UTC supplementary. Align annual solar-trail samples and daylight-chart date selection with device-local time and add Winnipeg timezone regression tests. |
 | **v132** | Unify fullscreen Controls across all eight dashboard panels on desktop and mobile, including Almanac and Observation Notes; move remaining optional Moon, chart, Earth, and local-map controls into hideable groups, with coverage regression tests. |
 | **v131** | Restore city labels on Physical Earth maps, consolidate Moon and Orrery controls in compact fullscreen, and show previous/next lunar perigee and apogee with geocentric distance trend in the Astronomical Almanac. |
 | **v130** | Align the rotatable 3D Moon's initial and restored Earth-facing presentation with the 2D Moon's parallactic horizon tilt. Apply the same screen roll to the NASA globe image, coordinate grid, feature labels and pointer mapping while preserving free yaw/pitch rotation. |
