@@ -1,7 +1,8 @@
 import {solar,sunHorizontal,wrap} from './astronomy.js';
 import {geoPath,geoDistance} from 'd3-geo';
 
-// Fixed UTC instant per calendar day gives a solar analemma without DST jumps.
+// Each sample is at the same device-local clock time. Seasonal daylight
+// saving changes therefore correspond to the clock time displayed to users.
 // Earth subsolar coordinates intentionally match earth-renderer.js.
 export function subsolarPosition(date){
  const s=solar(date);
@@ -9,14 +10,14 @@ export function subsolarPosition(date){
   (date.getUTCSeconds()+date.getUTCMilliseconds()/1000)/60;
  return {lat:s.decl,lon:wrap((720-utcMinutes-s.eq)/4+180,360)-180};
 }
-export function solarTrailSamples(selected,{mode='analemma',stepDays=5,year=selected.getUTCFullYear()}={}){
+export function solarTrailSamples(selected,{mode='analemma',stepDays=5,year=selected.getFullYear()}={}){
  if(mode!=='analemma')return [];
- const base=new Date(Date.UTC(year,0,1,selected.getUTCHours(),selected.getUTCMinutes(),selected.getUTCSeconds()));
- const days=(Date.UTC(year+1,0,1)-Date.UTC(year,0,1))/86400000;
+ const days=Math.round((Date.UTC(year+1,0,1)-Date.UTC(year,0,1))/86400000);
  const step=Math.max(1,Math.min(30,Math.floor(stepDays)||5));
+ const sample=day=>new Date(year,0,day+1,selected.getHours(),selected.getMinutes(),selected.getSeconds());
  const dates=[];
- for(let day=0;day<days;day+=step)dates.push(new Date(base.getTime()+day*86400000));
- dates.push(new Date(base.getTime()+(days-1)*86400000));
+ for(let day=0;day<days;day+=step)dates.push(sample(day));
+ dates.push(sample(days-1));
  return dates;
 }
 export function addSolarBreadcrumb(history,date,max=700){
