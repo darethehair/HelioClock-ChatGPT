@@ -1,7 +1,7 @@
 import * as Astro from 'astronomy-engine';
 import {jd,solar,sunHorizontal,moon,sidereal,wrap} from './astronomy.js';
 const pad=n=>String(n).padStart(2,'0'),stamp=d=>d?d.toLocaleString('en-CA',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}):'—';
-const clock=d=>d?d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';
+const clock=d=>d?d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}):'—';
 const hms=h=>[Math.floor(wrap(h,24)),Math.floor(wrap(h,24)*60)%60,Math.floor(wrap(h,24)*3600)%60].map(pad).join(':');
 const deg=n=>(n>=0?'+':'')+n.toFixed(2)+'°';
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
