@@ -4,7 +4,7 @@ import {sunHorizontal,moon} from './astronomy.js';
 // The actual local-day length is used so DST transitions do not invent an hour.
 const pad=n=>String(n).padStart(2,'0');
 export const civilClock=d=>pad(d.getHours())+':'+pad(d.getMinutes());
-const fmtHours=h=>Math.floor(h)+'h '+pad(Math.round((h%1)*60))+'m';
+const fmtHours=h=>{const minutes=Math.round(h*60);return Math.floor(minutes/60)+'h '+pad(minutes%60)+'m'};
 let cacheKey='',cached=null;
 export function observingDay(date,lat,lon){
  const start=new Date(date.getFullYear(),date.getMonth(),date.getDate());
@@ -47,7 +47,6 @@ export function observingDay(date,lat,lon){
  cacheKey=key;
  return cached;
 }
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function observingChartSVG(day,selected){
  const w=900,h=260,left=46,right=880,top=22,bottom=219;
  const x=f=>left+f*(right-left),y=alt=>Math.max(top,Math.min(bottom,top+(90-alt)/180*(bottom-top)));
