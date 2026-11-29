@@ -1005,3 +1005,48 @@ button:focus-visible,input:focus-visible{outline:2px solid #f9d08a;outline-offse
 .panel:fullscreen.mobile-plot-fullscreen.details-panel>.notes-grid{
  display:grid;align-content:start;
 }
+
+
+/* Observing overview: compact overview on the dashboard, readable in fullscreen. */
+.details-panel .observing-overview{display:flex;flex-direction:column;gap:15px;min-width:0}
+.observing-lead{display:flex;justify-content:space-between;gap:12px;align-items:center;color:#9fb9d6;font-size:12px}
+.observing-lead strong{color:#e7f1ff;font-size:13px}
+.observing-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.observing-stat{min-width:0;padding:15px 13px 12px;border:1px solid #354b6b;border-radius:9px;background:#15253a}
+.observing-stat>span{display:block;color:#a6bad3;font-size:11px;margin-bottom:7px}
+.observing-stat>strong{display:block;color:#f1f7ff;font-size:clamp(14px,1.5vw,20px);line-height:1.35;overflow-wrap:anywhere}
+.observing-stat>small{display:block;color:#99b1ca;font-size:10px;line-height:1.45;margin-top:5px}
+.observing-chart-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.observing-chart-head strong{font-size:15px;color:#eaf3ff}
+.observing-chart-head span{font-size:11px;color:#a3b4cc}
+.observing-altitude-chart{min-height:0;border:1px solid #334966;border-radius:9px;overflow:hidden;background:#0a1629}
+.observing-altitude-chart svg{display:block;width:100%;height:auto;min-height:145px}
+.observing-chart-key{display:flex;flex-wrap:wrap;gap:8px 18px;color:#b7c9dc;font-size:11px}
+.observing-chart-key span{display:flex;align-items:center;gap:6px}
+.observing-chart-key i{width:16px;height:4px;display:inline-block;border-radius:2px}
+.observing-key-sun{background:#ffd27b}.observing-key-moon{background:#b9d6ff}
+.observing-key-dark{background:#344975}.observing-key-free{background:#4bb9a2}
+.observing-key-now{background:#fff}
+.observing-summary{margin:0;padding:10px 13px;border-left:3px solid #4bb9a2;color:#d3e7ef;font-size:12px;line-height:1.55;background:#16324766}
+.observing-events{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.observing-events>div{display:flex;flex-direction:column;gap:7px;padding:11px 12px;background:#0b1d31;border:1px solid #314a65;border-radius:8px}
+.observing-events span{font-size:11px;color:#a6bad3}
+.observing-events strong{font-size:13px;color:#eaf3ff;font-weight:600}
+.observing-technical{padding:11px 13px;border:1px solid #314962;border-radius:8px}
+.observing-technical>summary{cursor:pointer;color:#d8ebff;font-size:12px;font-weight:700}
+.observing-technical .notes-grid{margin-top:6px}
+.details-panel .fineprint{margin-top:0;line-height:1.6}
+@media(max-width:900px){.observing-stats,.observing-events{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){
+ .observing-lead,.observing-chart-head{align-items:flex-start;flex-direction:column;gap:5px}
+ .observing-stats{gap:7px}.observing-stat{padding:10px}
+ .observing-events{gap:7px}.observing-chart-key{gap:8px 12px}
+ .observing-technical .notes-grid{grid-template-columns:1fr}
+}
+.details-panel:fullscreen{overflow:auto}
+.details-panel:fullscreen .observing-overview{max-width:1400px;width:100%;margin:0 auto}
+.details-panel:fullscreen .observing-altitude-chart svg{max-height:43vh}
+.details-panel:fullscreen.mobile-plot-fullscreen>.observing-overview{
+ flex:1 1 auto;min-height:0;overflow:auto;padding:0 7px 14px;
+}
+.details-panel:fullscreen.mobile-plot-fullscreen .observing-altitude-chart svg{max-height:none}
