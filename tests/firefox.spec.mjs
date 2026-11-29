@@ -3048,3 +3048,25 @@ test('v130 3D Moon starts with exactly the 2D horizon rotation and retains it on
  await page.locator('#moon-3d-toggle').uncheck();
  await expect.poll(async()=>Number(await page.locator('#disc-coordinate-grid').getAttribute('data-rotation-degrees'))).toBeCloseTo(reference,2);
 });
+
+
+test('Observing Overview shows a real daily altitude plot and reversible fullscreen',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('http://127.0.0.1:8765/');
+ await page.locator('#observe-date').fill('2026-11-29');
+ await page.locator('#observe-time').fill('19:30');
+ await page.locator('#observe-time').dispatchEvent('change');
+ const panel=page.locator('.details-panel');
+ await expect(panel.locator('#observing-altitude-chart svg')).toHaveCount(1);
+ await expect(panel.locator('#observing-altitude-chart svg path[stroke="#ffd27b"]')).toHaveCount(1);
+ await expect(panel.locator('#observing-altitude-chart svg path[stroke="#b9d6ff"]')).toHaveCount(1);
+ await expect(panel.locator('#observing-dark-hours')).toContainText(/\d+h \d{2}m/);
+ await expect(panel.locator('#observing-moonfree-hours')).toContainText(/\d+h \d{2}m/);
+ await expect(panel.locator('#observing-local-time')).toContainText('19:30 local');
+ await panel.locator('[data-fullscreen="details-panel"]').click();
+ await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.classList.contains('details-panel'))).toBe(true);
+ await expect(panel.locator('#observing-altitude-chart svg')).toBeVisible();
+ await page.evaluate(()=>document.exitFullscreen());
+ await expect.poll(()=>page.evaluate(()=>document.fullscreenElement)).toBeNull();
+ expect(errors).toEqual([]);
+});
