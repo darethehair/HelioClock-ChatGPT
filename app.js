@@ -1,6 +1,7 @@
 import {findCelestialObjects,celestialObjectPosition,celestialDailyEvents,setCometSearchObjects,cometObjectsForMap,setAsteroidSearchObjects,asteroidObjects} from './celestial-search.js';
 import {drawSkyMoon,moonBrightDirection} from './sky-moon-phase.js';
 import {renderAlmanac} from './almanac.js';
+import {updateObservingOverview} from './observing-overview.js';
 import {drawEcliptic} from './ecliptic.js';
 import {drawMilkyWay,milkyWayStatus,milkyWayDebugStatus,milkyWaySample} from './milky-way.js';
 import {rectGeometry,projectRect,rectHorizonY,paintRectAtmosphere} from './sky-projection.js';
@@ -1378,6 +1379,8 @@ function render(){
  $('moon-alt').textContent=m.alt.toFixed(1)+'°';$('moon-az').textContent=m.az.toFixed(1)+'°';
  $('daylight-delta').textContent=(delta>0?'+':'')+delta+' min';
  $('observer').textContent=formatCoord(state.lat,'N','S')+' / '+formatCoord(state.lon,'E','W');
+ if(!document.querySelector('.details-panel').hidden)
+  updateObservingOverview(document.querySelector('.details-panel'),state.date,state.lat,state.lon,s,m,delta);
  $('time-scrubber').value=String(state.date.getHours()*60+state.date.getMinutes());
  $('scrub-readout').textContent=localClock(state.date)+' local';
  const hSid=sidereal(state.date,state.lon)/15;
