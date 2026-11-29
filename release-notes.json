@@ -2,6 +2,10 @@
   "description": "Curated HelioClock release highlights; add one entry whenever the application version changes. README milestone table is generated from these entries.",
   "releases": [
     {
+      "version": "v134",
+      "summary": "Expand Observation Notes into a standalone Observing Overview: 24-hour Sun/Moon altitude chart with selected-time marker, astronomical darkness and moon-free intervals, local dusk/dawn and Moonrise/Moonset estimates, Moon phase, and expandable sky measurements. Uses offline astronomy with clear terrain/weather limitations."
+    },
+    {
       "version": "v133",
       "summary": "Present local civil date/time first throughout the dashboard, observation controls, day scrubber, solar event readouts and astronomy event statuses, with UTC supplementary. Align annual solar-trail samples and daylight-chart date selection with device-local time and add Winnipeg timezone regression tests."
     },
