@@ -129,6 +129,7 @@ Release highlights are curated in [`release-notes.json`](release-notes.json). Wh
 
 | Release | Highlights |
 | --- | --- |
+| **v134** | Expand Observation Notes into a standalone Observing Overview: 24-hour Sun/Moon altitude chart with selected-time marker, astronomical darkness and moon-free intervals, local dusk/dawn and Moonrise/Moonset estimates, Moon phase, and expandable sky measurements. Uses offline astronomy with clear terrain/weather limitations. |
 | **v133** | Present local civil date/time first throughout the dashboard, observation controls, day scrubber, solar event readouts and astronomy event statuses, with UTC supplementary. Align annual solar-trail samples and daylight-chart date selection with device-local time and add Winnipeg timezone regression tests. |
 | **v132** | Unify fullscreen Controls across all eight dashboard panels on desktop and mobile, including Almanac and Observation Notes; move remaining optional Moon, chart, Earth, and local-map controls into hideable groups, with coverage regression tests. |
 | **v131** | Restore city labels on Physical Earth maps, consolidate Moon and Orrery controls in compact fullscreen, and show previous/next lunar perigee and apogee with geocentric distance trend in the Astronomical Almanac. |
