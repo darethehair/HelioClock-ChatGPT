@@ -200,14 +200,36 @@
  <div class="almanac-tools"><button id="almanac-copy" type="button">⧉ Copy Almanac</button><span id="almanac-copy-status" role="status"></span></div>
  <div id="almanac-content" aria-live="off"></div>
  </section>
- <section class="panel details-panel"><button class="panel-fullscreen" type="button" data-fullscreen="details-panel" aria-label="Fullscreen details panel" title="Fullscreen (Esc to return)">⛶ Expand</button><button type="button" class="mobile-plot-settings" aria-label="Show observation notes controls" aria-expanded="false">⚙ Controls</button><div class="panel-heading"><div><div class="section-kicker">06 / OBSERVATION NOTES</div><h2>Under the sky</h2><p>Context for the selected instant</p></div></div><div class="notes-grid">
- <div><span>Solar declination</span><strong id="declination">—</strong></div>
- <div><span>Sun position</span><strong id="sun-status">—</strong></div>
- <div><span>Moon altitude</span><strong id="moon-alt">—</strong></div>
- <div><span>Moon azimuth</span><strong id="moon-az">—</strong></div>
- <div><span>Daylight change tomorrow</span><strong id="daylight-delta">—</strong></div>
- <div><span>Observer location</span><strong id="observer">—</strong></div>
- </div><div class="fineprint">Solar calculations use NOAA-style approximate equations. Lunar positions use Astronomy Engine; planetary positions use simplified models, not precision ephemerides. Times are shown in device-local time; UTC is supplementary where included. No network location or astronomy service is required.</div></section>
+ <section class="panel details-panel"><button class="panel-fullscreen" type="button" data-fullscreen="details-panel" aria-label="Fullscreen observing overview" title="Fullscreen (Esc to return)">⛶ Expand</button><button type="button" class="mobile-plot-settings" aria-label="Show observing overview controls" aria-expanded="false">⚙ Controls</button>
+ <div class="panel-heading"><div><div class="section-kicker">06 / OBSERVING OVERVIEW</div><h2>Under the sky</h2><p>When the sky is dark and the Moon stays below the horizon</p></div></div>
+ <div class="observing-overview">
+  <div class="observing-lead"><span id="observing-date">—</span><strong id="observing-local-time">—</strong></div>
+  <div class="observing-stats">
+   <div class="observing-stat"><span>Astronomical darkness</span><strong id="observing-dark-hours">—</strong><small>Sun below −18°</small></div>
+   <div class="observing-stat"><span>Moon-free darkness</span><strong id="observing-moonfree-hours">—</strong><small>Moon below the horizon</small></div>
+   <div class="observing-stat"><span>Current sky</span><strong id="observing-sky-state">—</strong><small id="observing-daylight-trend">—</small></div>
+   <div class="observing-stat"><span>Moon</span><strong id="observing-moon-phase">—</strong><small id="observing-moon-status">—</small></div>
+  </div>
+  <div class="observing-chart-head"><strong>Sun &amp; Moon altitude</strong><span>Selected local day · 24-hour clock</span></div>
+  <div id="observing-altitude-chart" class="observing-altitude-chart"></div>
+  <div class="observing-chart-key"><span><i class="observing-key-sun"></i> Sun altitude</span><span><i class="observing-key-moon"></i> Moon altitude</span><span><i class="observing-key-dark"></i> Astronomical darkness</span><span><i class="observing-key-free"></i> Moon-free darkness</span><span><i class="observing-key-now"></i> Selected time</span></div>
+  <p id="observing-summary" class="observing-summary">—</p>
+  <div class="observing-events">
+   <div><span>Astronomical dusk</span><strong id="observing-dusk">—</strong></div>
+   <div><span>Astronomical dawn</span><strong id="observing-dawn">—</strong></div>
+   <div><span>Moonrise</span><strong id="observing-moonrise">—</strong></div>
+   <div><span>Moonset</span><strong id="observing-moonset">—</strong></div>
+  </div>
+  <details class="observing-technical"><summary>Additional sky measurements</summary><div class="notes-grid">
+   <div><span>Solar declination</span><strong id="declination">—</strong></div>
+   <div><span>Sun position</span><strong id="sun-status">—</strong></div>
+   <div><span>Moon altitude</span><strong id="moon-alt">—</strong></div>
+   <div><span>Moon azimuth</span><strong id="moon-az">—</strong></div>
+   <div><span>Daylight change tomorrow</span><strong id="daylight-delta">—</strong></div>
+   <div><span>Observer location</span><strong id="observer">—</strong></div>
+  </div></details>
+  <p class="fineprint">Calculated solar and lunar geometry for the selected device-local date and observer coordinates. Darkness is approximated in 15-minute samples using the Sun below −18° and the Moon below the geometric horizon. Terrain, atmospheric conditions, cloud cover, light pollution and moonlight brightness are not included. Dates and times use the device's timezone.</p>
+ </div></section>
 </div>
 </main>
 <div class="advanced-observatory" id="observatory-controls"><div class="advanced-intro"><span class="section-kicker">YOUR OBSERVATORY</span><h2>Observation controls</h2><p>Change your location, travel through time, and customize your views.</p></div>
