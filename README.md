@@ -74,6 +74,10 @@ The artifact contains the deployable files directly, **not another ZIP nested in
 
 A browser's service worker and geolocation require a secure context (**HTTPS** or `localhost`). The cached PWA includes NASA's static Black Marble 2016 composite, bundled astronomical catalogues and core imagery, though NASA daily cloud imagery and live NOAA aurora and Kp require internet access and are independent of the simulation date; loading a fresh NASA solar photograph also requires network access; the offline solar fallback is explicitly identified as such. External Google Fonts are optional.
 
+### Contributor requirement: persistent settings
+
+New user-adjustable controls must be classified as **persistent, temporary, or optional** before the feature is finished. The standing rules are in [the development specification](docs/DEVELOPMENT_SPEC.md) and [AGENTS.md](AGENTS.md). The CI preference-inventory test rejects newly added checkboxes without a classification; functional reload tests must also verify that saved controls and their rendered state agree.
+
 ## Build and test from source
 
 **Requirements:** Node.js/npm, Python 3 (for optional local static serving), and Playwright Firefox if running browser tests.
