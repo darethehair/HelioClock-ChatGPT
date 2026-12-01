@@ -2,6 +2,7 @@ import {test,expect} from '@playwright/test';
 
 test('ISS tracking and visual flags survive reload without resetting to checked defaults',async({page})=>{
  await page.goto('http://127.0.0.1:8765/');
+ await page.locator('#moon-3d-toggle').check();
  for(const id of ['iss-show','iss-sky-show','earth-eclipse-shadow',
   'local-sun-line-solar','local-sun-line-civil','moon-3d-grid',
   'lunar-labels-toggle']){
@@ -18,6 +19,7 @@ test('ISS tracking and visual flags survive reload without resetting to checked 
   'local-sun-line-solar','local-sun-line-civil','moon-3d-grid',
   'lunar-labels-toggle'])await expect(page.locator('#'+id)).not.toBeChecked();
  await expect(page.locator('#local-sun-mode')).toHaveValue('lines');
+ await expect(page.locator('#moon-3d-toggle')).toBeChecked();
  await expect(page.locator('#earth-map')).toHaveAttribute('data-iss-track-count','0');
 });
 
