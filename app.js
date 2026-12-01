@@ -473,7 +473,13 @@ function ensureLocalSunMap(){
   onObserverChange:()=>{$('local-sun-follow').checked=false;persistPrefs()}
  });
  localSunMap.setObserver({lat:state.lat,lon:state.lon},{center:true,notify:false});
- return localSunMap;
+ syncLocalSunMapPreferences();return localSunMap;
+}
+function syncLocalSunMapPreferences(){
+ if(!localSunMap)return;
+ localSunMap.setMode($('local-sun-mode').value);
+ for(const group of ['solar','civil','nautical','astronomical'])
+  localSunMap.setLineOption(group,$('local-sun-line-'+group).checked);
 }
 function renderLocalSunMap(){
  if(document.querySelector('.local-sun-panel').hidden)return;
@@ -2658,7 +2664,11 @@ const PREF_CHECKBOXES=['orrery-3d','orrery-ecliptic-mesh','orrery-show-asteroids
  'show-planets','show-altaz-grid','show-radec-grid',
  'earth-twilight-civil','earth-twilight-nautical',
  'earth-twilight-astronomical','earth-twilight-night','earth-city-lights','earth-aurora','earth-clouds',
- 'earth-country-borders','earth-region-borders','earth-city-labels','local-sun-follow'];
+ 'earth-country-borders','earth-region-borders','earth-city-labels','local-sun-follow',
+ 'earth-eclipse-shadow','iss-show','iss-sky-show',
+ 'local-sun-line-solar','local-sun-line-civil','local-sun-line-nautical','local-sun-line-astronomical',
+ 'moon-3d-toggle','moon-3d-full-light','moon-3d-grid','disc-grid-toggle',
+ 'lunar-labels-toggle','lunar-maria-toggle','lunar-craters-toggle','lunar-other-toggle'];
 const PREF_CHOICES={
  earthProjection:['equal','globe','mercator'],
  earthMapStyle:['physical','hybrid','political'],
@@ -2687,6 +2697,9 @@ function capturePrefs(){
   magLimit:state.magLimit,stellarColors:state.stellarColors,usePrecession:state.usePrecession,
   checkboxes:checks,layout:{...activeLayout},
   rememberView:$('prefs-remember-view').checked,
+  localSunMode:$('local-sun-mode').value,
+  solarTrail:{enabled:solarTrail.enabled,mode:solarTrail.mode,dots:solarTrail.dots,line:solarTrail.line},
+  planetTrail:{enabled:planetTrail.enabled,name:planetTrail.name,mode:planetTrail.mode,frame:planetTrail.frame,dots:planetTrail.dots,line:planetTrail.line},
   view:$('prefs-remember-view').checked?{
    earthZoom:state.earthZoom,earthLon:state.earthLon,earthLat:state.earthLat,
    skyZoom:state.skyZoom,skyPanX:state.skyPanX,skyPanY:state.skyPanY,skyHeading:state.skyHeading,
@@ -2723,6 +2736,24 @@ function applyPrefs(saved,{restoreLayout=true}={}){
   for(const key of PREF_CHECKBOXES)
    if(typeof saved.checkboxes[key]==='boolean')$(key).checked=saved.checkboxes[key];
  }
+ // Restore internal model and checkbox controls consistently.
+ state.moon3D=$('moon-3d-toggle').checked;state.moonGrid=$('moon-3d-grid').checked;
+ syncMoon3DControls();
+ if(['both','lines','shade','off'].includes(saved.localSunMode))$('local-sun-mode').value=saved.localSunMode;
+ if(saved.solarTrail&&typeof saved.solarTrail==='object'){
+  if(typeof saved.solarTrail.enabled==='boolean')solarTrail.enabled=saved.solarTrail.enabled;
+  if(['analemma','breadcrumbs'].includes(saved.solarTrail.mode))solarTrail.mode=saved.solarTrail.mode;
+  for(const key of ['dots','line'])if(typeof saved.solarTrail[key]==='boolean')solarTrail[key]=saved.solarTrail[key];
+ }
+ if(saved.planetTrail&&typeof saved.planetTrail==='object'){
+  if(typeof saved.planetTrail.enabled==='boolean')planetTrail.enabled=saved.planetTrail.enabled;
+  const allowed={name:['Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune'],mode:['computed','breadcrumbs'],frame:['stars','horizon']};
+  for(const key of Object.keys(allowed))if(allowed[key].includes(saved.planetTrail[key]))planetTrail[key]=saved.planetTrail[key];
+  for(const key of ['dots','line'])if(typeof saved.planetTrail[key]==='boolean')planetTrail[key]=saved.planetTrail[key];
+  planetTrail.cacheKey=null;
+ }
+ syncSolarTrailControls();syncPlanetTrailControls();
+ if(localSunMap)syncLocalSunMapPreferences();
  // Restore the camera model and dependent controls together, not merely
  // the checkbox appearance. A browser may restore checkbox history separately.
  state.orrery3D=$('orrery-3d').checked;
@@ -2812,10 +2843,9 @@ $('prefs-file').addEventListener('change',async e=>{
    if(key==='earthTextureQuality'&&value[key]===undefined)continue;
    else if(!allowed.includes(value[key]))throw Error('Invalid '+key);
   if(!validNumber(value.magLimit,0,7))throw Error('Invalid magnitude limit');
+  // Backward-compatible with earlier settings exports.
   for(const key of PREF_CHECKBOXES)
-   if(typeof value.checkboxes[key]!=='boolean'&&
-      !(value.checkboxes[key]===undefined&&['show-planets','show-altaz-grid','show-radec-grid','earth-city-lights','earth-aurora','earth-clouds','earth-country-borders','earth-region-borders','earth-city-labels'].includes(key)))
-    throw Error('Invalid '+key);
+   if(value.checkboxes[key]!==undefined&&typeof value.checkboxes[key]!=='boolean')throw Error('Invalid '+key);
   for(const key of Object.keys(defaultLayout))
    if(typeof value.layout[key]!=='boolean')throw Error('Invalid layout');
   applyPrefs(value);persistPrefs();
@@ -2886,6 +2916,10 @@ function initializePreferences(){
  // Reset all preference-backed controls to their declared factory defaults
  // before importing settings; a clean reset must not show the previous state.
  for(const key of PREF_CHECKBOXES)$(key).checked=$(key).defaultChecked;
+ $('local-sun-mode').value='both';
+ Object.assign(solarTrail,{enabled:false,mode:'analemma',dots:true,line:true,history:[],lastRecorded:null});
+ Object.assign(planetTrail,{enabled:false,name:'Mars',mode:'computed',frame:'stars',dots:true,line:true,history:[],lastRecorded:null,cacheKey:null,cache:null});
+ state.moon3D=false;state.moonGrid=true;
  $('prefs-remember-view').checked=false;
  $('orrery-3d').checked=$('orrery-3d').defaultChecked;
  state.orrery3D=$('orrery-3d').checked;
@@ -2914,6 +2948,7 @@ window.addEventListener('pageshow',()=>{
    ?saved.checkboxes[key]:$(key).defaultChecked;
  }
  $('prefs-remember-view').checked=saved?.rememberView===true;
- synchronizePreferenceControls();
+ state.moon3D=$('moon-3d-toggle').checked;state.moonGrid=$('moon-3d-grid').checked;
+ syncMoon3DControls();synchronizePreferenceControls();
  render();
 });
