@@ -2,6 +2,10 @@
   "description": "Curated HelioClock release highlights; add one entry whenever the application version changes. README milestone table is generated from these entries.",
   "releases": [
     {
+      "version": "v135",
+      "summary": "Persist ISS Earth/sky tracking, eclipse shadow, local Sun Map lines/mode, lunar display switches, and solar/planet motion-trail settings across reloads. Restore model-backed controls and maintain compatibility with older exported preferences; add reload regression tests."
+    },
+    {
       "version": "v134",
       "summary": "Expand Observation Notes into a standalone Observing Overview: 24-hour Sun/Moon altitude chart with selected-time marker, astronomical darkness and moon-free intervals, local dusk/dawn and Moonrise/Moonset estimates, Moon phase, and expandable sky measurements. Uses offline astronomy with clear terrain/weather limitations."
     },
