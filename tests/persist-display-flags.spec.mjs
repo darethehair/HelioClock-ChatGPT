@@ -53,6 +53,7 @@ test('switching Local Sun Map backgrounds preserves the map and observer with co
  const stage=page.locator('#local-sun-map');
  await expect(stage).toHaveAttribute('data-basemap','street');
  await expect(page.locator('#local-sun-street-credit')).toBeVisible();
+ await expect(stage).toHaveAttribute('data-local-sun-observer',/lat/);
  const observer=await stage.getAttribute('data-local-sun-observer');
  await page.locator('#local-sun-basemap').selectOption('satellite');
  await expect(stage).toHaveAttribute('data-basemap','satellite');
