@@ -2,6 +2,10 @@
   "description": "Curated HelioClock release highlights; add one entry whenever the application version changes. README milestone table is generated from these entries.",
   "releases": [
     {
+      "version": "v138",
+      "summary": "Keep the polar Sky Compass canvas black outside the circular dome in daylight, including expanded below-horizon zoom; isolate rectangular azimuth-grid pixel regressions from moving sky objects and bundle their test probe correctly."
+    },
+    {
       "version": "v137",
       "summary": "Remove experimental Esri satellite tiles and background selector from Local Sun Map pending a properly licensed imagery source. Retain OpenStreetMap street tiles, sunrise/twilight overlays and persistent map controls."
     },
