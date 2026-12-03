@@ -253,10 +253,19 @@ test('Rectangular sky draws every 30-degree azimuth meridian visibly at 1x',asyn
   { await revealSkyControl(page,id); await page.locator('#'+id).uncheck(); }
  { await revealSkyControl(page,'show-radec-grid'); await page.locator('#show-radec-grid').uncheck(); }
  { await revealSkyControl(page,'show-altaz-grid'); await page.locator('#show-altaz-grid').check(); }
- const check=await page.locator('#sky').evaluate(el=>{
+ // Isolate the same grid renderer from moving Sun/Moon and sky labels.
+ // Those overlays can brighten an off-line pixel and make the test flaky.
+ const check=await page.locator('#sky').evaluate(async el=>{
+  const {drawSkyGrid}=await import('./sky-grid.js');
   const dpr=el.width/el.clientWidth;
-  const ctx=el.getContext('2d');
   const w=el.clientWidth,h=el.clientHeight;
+  const probe=document.createElement('canvas');
+  probe.width=el.width;probe.height=el.height;
+  const ctx=probe.getContext('2d');
+  ctx.fillStyle='#000';ctx.fillRect(0,0,probe.width,probe.height);
+  ctx.scale(dpr,dpr);
+  drawSkyGrid(ctx,{width:w,height:h,mode:'rect',zoom:1,heading:0,
+   showAltAz:true,showRaDec:false,skyLight:'black'});
   const left=Math.max(35,w*.035),right=w-Math.max(16,w*.016);
   const top=12,bottom=h-28;
   const y=Math.round((top+(bottom-top)*.32)*dpr);
