@@ -25,6 +25,7 @@ export function createLocalSunMap({
 }){
  let lat=49.19,lon=-98.10,mapCenter={lat,lon},z=11;
  let mode='both',basemap='street',mapInitialized=false;
+ container.dataset.basemap=basemap;
  let lineOptions={solar:true,civil:true,nautical:true,astronomical:true};
  let date=new Date(),tileSignature='',eventsKey='',events=[];
  let activePointers=new Map(),drag=null,pinch=null,scheduled=false;
