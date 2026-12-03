@@ -470,7 +470,12 @@ function ensureLocalSunMap(){
   container:$('local-sun-map'),tileLayer:$('local-sun-tiles'),
   shadeCanvas:$('local-sun-shading'),raysCanvas:$('local-sun-rays'),
   observerDot:$('local-sun-observer'),output:$('local-sun-readout'),
-  onObserverChange:()=>{$('local-sun-follow').checked=false;persistPrefs()}
+  onObserverChange:()=>{$('local-sun-follow').checked=false;persistPrefs()},
+  onBasemapChange:basemap=>{
+   $('local-sun-street-credit').hidden=basemap!=='street';
+   $('local-sun-satellite-credit').hidden=basemap!=='satellite';
+   $('local-sun-map').dataset.basemap=basemap;
+  }
  });
  localSunMap.setObserver({lat:state.lat,lon:state.lon},{center:true,notify:false});
  syncLocalSunMapPreferences();return localSunMap;
@@ -478,6 +483,7 @@ function ensureLocalSunMap(){
 function syncLocalSunMapPreferences(){
  if(!localSunMap)return;
  localSunMap.setMode($('local-sun-mode').value);
+ localSunMap.setBasemap($('local-sun-basemap').value);
  for(const group of ['solar','civil','nautical','astronomical'])
   localSunMap.setLineOption(group,$('local-sun-line-'+group).checked);
 }
@@ -493,6 +499,10 @@ function renderLocalSunMap(){
  map.draw();
 }
 $('local-sun-mode').addEventListener('change',e=>ensureLocalSunMap().setMode(e.target.value));
+$('local-sun-basemap').addEventListener('change',e=>{
+ ensureLocalSunMap().setBasemap(e.target.value);
+ persistPrefs();
+});
 for(const group of ['solar','civil','nautical','astronomical']){
  $('local-sun-line-'+group).addEventListener('change',e=>ensureLocalSunMap().setLineOption(group,e.target.checked));
 }
@@ -2698,6 +2708,7 @@ function capturePrefs(){
   checkboxes:checks,layout:{...activeLayout},
   rememberView:$('prefs-remember-view').checked,
   localSunMode:$('local-sun-mode').value,
+  localSunBasemap:$('local-sun-basemap').value,
   solarTrail:{enabled:solarTrail.enabled,mode:solarTrail.mode,dots:solarTrail.dots,line:solarTrail.line},
   planetTrail:{enabled:planetTrail.enabled,name:planetTrail.name,mode:planetTrail.mode,frame:planetTrail.frame,dots:planetTrail.dots,line:planetTrail.line},
   view:$('prefs-remember-view').checked?{
@@ -2739,7 +2750,9 @@ function applyPrefs(saved,{restoreLayout=true}={}){
  // Restore internal model and checkbox controls consistently.
  state.moon3D=$('moon-3d-toggle').checked;state.moonGrid=$('moon-3d-grid').checked;
  syncMoon3DControls();
- if(['both','lines','shade','off'].includes(saved.localSunMode))$('local-sun-mode').value=saved.localSunMode;
+ if(['both','lines','shade'].includes(saved.localSunMode))$('local-sun-mode').value=saved.localSunMode;
+ if(['street','satellite'].includes(saved.localSunBasemap))
+  $('local-sun-basemap').value=saved.localSunBasemap;
  if(saved.solarTrail&&typeof saved.solarTrail==='object'){
   if(typeof saved.solarTrail.enabled==='boolean')solarTrail.enabled=saved.solarTrail.enabled;
   if(['analemma','breadcrumbs'].includes(saved.solarTrail.mode))solarTrail.mode=saved.solarTrail.mode;
@@ -2917,6 +2930,7 @@ function initializePreferences(){
  // before importing settings; a clean reset must not show the previous state.
  for(const key of PREF_CHECKBOXES)$(key).checked=$(key).defaultChecked;
  $('local-sun-mode').value='both';
+ $('local-sun-basemap').value='street';
  Object.assign(solarTrail,{enabled:false,mode:'analemma',dots:true,line:true,history:[],lastRecorded:null});
  Object.assign(planetTrail,{enabled:false,name:'Mars',mode:'computed',frame:'stars',dots:true,line:true,history:[],lastRecorded:null,cacheKey:null,cache:null});
  state.moon3D=false;state.moonGrid=true;
@@ -2950,5 +2964,7 @@ window.addEventListener('pageshow',()=>{
  $('prefs-remember-view').checked=saved?.rememberView===true;
  state.moon3D=$('moon-3d-toggle').checked;state.moonGrid=$('moon-3d-grid').checked;
  syncMoon3DControls();synchronizePreferenceControls();
+ $('local-sun-basemap').value=['street','satellite'].includes(saved?.localSunBasemap)?saved.localSunBasemap:'street';
+ if(localSunMap)syncLocalSunMapPreferences();
  render();
 });
