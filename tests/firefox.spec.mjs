@@ -266,33 +266,40 @@ test('Rectangular sky draws every 30-degree azimuth meridian visibly at 1x',asyn
   const {drawSkyGrid}=window.__isolatedSkyGrid;
   const dpr=el.width/el.clientWidth;
   const w=el.clientWidth,h=el.clientHeight;
-  const probe=document.createElement('canvas');
-  probe.width=el.width;probe.height=el.height;
-  const ctx=probe.getContext('2d');
-  ctx.fillStyle='#000';ctx.fillRect(0,0,probe.width,probe.height);
-  ctx.scale(dpr,dpr);
-  drawSkyGrid(ctx,{width:w,height:h,mode:'rect',zoom:1,heading:0,
-   showAltAz:true,showRaDec:false,skyLight:'black'});
+  // Render the same pixels twice, once with the grid and once without it.
+  // This removes comparisons to unrelated nearby meridians or grid labels.
+  const renderProbe=enabled=>{
+   const probe=document.createElement('canvas');
+   probe.width=el.width;probe.height=el.height;
+   const ctx=probe.getContext('2d');
+   ctx.fillStyle='#000';ctx.fillRect(0,0,probe.width,probe.height);
+   ctx.scale(dpr,dpr);
+   drawSkyGrid(ctx,{width:w,height:h,mode:'rect',zoom:1,heading:0,
+    showAltAz:enabled,showRaDec:false,skyLight:'black'});
+   return ctx;
+  };
+  const on=renderProbe(true),off=renderProbe(false);
   const left=Math.max(35,w*.035),right=w-Math.max(16,w*.016);
   const top=12,bottom=h-28;
-  const y=Math.round((top+(bottom-top)*.32)*dpr);
-  const pixel=x=>{
-   const p=ctx.getImageData(Math.round(x*dpr),y,1,1).data;
+  const brightness=(ctx,x,y)=>{
+   const p=ctx.getImageData(Math.round(x*dpr),Math.round(y*dpr),1,1).data;
    return p[0]+p[1]+p[2];
   };
   return Array.from({length:11},(_,i)=>{
    const x=left+(i+1)*(right-left)/12;
-   // The v101 meridians are intentionally subpixel-thin and translucent.
-   // Sampling a neighborhood catches antialiasing and fractional pixel
-   // alignment without demanding a thick bright line.
-   const bright=Math.max(...[-3,-2,-1,0,1,2,3].map(dx=>pixel(x+dx)));
-   const off=Math.max(...[-1,0,1].map(dx=>pixel(x+9+dx)));
-   return {az:(i+1)*30,bright,off};
+   const samples=[.15,.25,.35,.45,.55,.65].map(frac=>{
+    const y=top+(bottom-top)*frac;
+    // Look at the same small neighbourhood on both renderings, allowing
+    // for fractional-pixel stroke placement at different device scales.
+    return Math.max(...[-3,-2,-1,0,1,2,3].map(dx=>
+     brightness(on,x+dx,y)-brightness(off,x+dx,y)));
+   });
+   return {az:(i+1)*30,visibleRows:samples.filter(v=>v>6).length,samples};
   });
  });
  // Require a visible meridian at each 30° interval, despite the deliberately
  // muted stroke. An absent grid produces no local contrast at all.
- for(const p of check)expect(p.bright,JSON.stringify(p)).toBeGreaterThan(p.off+6);
+ for(const p of check)expect(p.visibleRows,JSON.stringify(p)).toBeGreaterThanOrEqual(3);
  const grid=await page.locator('#sky').evaluate(el=>JSON.parse(el.dataset.gridInfo));
  expect(grid.azStep).toBe(30);
  { await revealSkyControl(page,'show-altaz-grid'); await page.locator('#show-altaz-grid').uncheck(); }
@@ -365,8 +372,13 @@ test('dashboard controls work in Firefox',async({page})=>{
  await page.locator('#observe-time').fill('18:00');
  await page.locator('#observe-time').dispatchEvent('change');
  await expect(page.locator('#sky-light-status')).toContainText('Daylight');
- const sunnySky=await page.locator('#sky').evaluate(el=>Array.from(el.getContext('2d').getImageData(2,2,1,1).data));
- expect(sunnySky[2]).toBeGreaterThan(80);
+ const sunnySky=await page.locator('#sky').evaluate(el=>{
+  const ctx=el.getContext('2d'),dpr=el.width/el.clientWidth;
+  const pixel=(x,y)=>Array.from(ctx.getImageData(Math.round(x*dpr),Math.round(y*dpr),1,1).data);
+  return {outside:pixel(2,2),inside:pixel(el.clientWidth/2,el.clientHeight/2)};
+ });
+ expect(sunnySky.outside.slice(0,3)).toEqual([0,0,0]);
+ expect(sunnySky.inside[2]).toBeGreaterThan(80);
  // Stars remain drawn in educational daylight mode with precession enabled.
  // Check actual canvas pixels, not merely the computed star count.
  { await revealSkyControl(page,'use-precession'); await page.locator('#use-precession').check(); }
