@@ -2,6 +2,10 @@
   "description": "Curated HelioClock release highlights; add one entry whenever the application version changes. README milestone table is generated from these entries.",
   "releases": [
     {
+      "version": "v137",
+      "summary": "Remove experimental Esri satellite tiles and background selector from Local Sun Map pending a properly licensed imagery source. Retain OpenStreetMap street tiles, sunrise/twilight overlays and persistent map controls."
+    },
+    {
       "version": "v136",
       "summary": "Add experimental Street / Satellite basemap choice to Local Sun Map using Esri World Imagery: preserves solar and twilight overlays, zoom, map observer, provider attribution, and saved background preference. Satellite access requires internet and is subject to Esri imagery licensing and availability."
     },
