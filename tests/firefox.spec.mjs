@@ -1,3 +1,4 @@
+import {build as bundleSkyGrid} from 'esbuild';
 test('Version 38 polar Milky Way bitmap covers the panned viewport',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:8765/');
@@ -253,10 +254,16 @@ test('Rectangular sky draws every 30-degree azimuth meridian visibly at 1x',asyn
   { await revealSkyControl(page,id); await page.locator('#'+id).uncheck(); }
  { await revealSkyControl(page,'show-radec-grid'); await page.locator('#show-radec-grid').uncheck(); }
  { await revealSkyControl(page,'show-altaz-grid'); await page.locator('#show-altaz-grid').check(); }
+ // The packaged PWA bundles app.js, so sky-grid.js is not a separate URL.
+ // Bundle the exact renderer into the browser test itself, rather than
+ // requesting a source module that does not exist in the deployable files.
+ const bundle=await bundleSkyGrid({entryPoints:['sky-grid.js'],bundle:true,write:false,
+  format:'iife',globalName:'__isolatedSkyGrid',platform:'browser'});
+ await page.addScriptTag({content:bundle.outputFiles[0].text});
  // Isolate the same grid renderer from moving Sun/Moon and sky labels.
  // Those overlays can brighten an off-line pixel and make the test flaky.
  const check=await page.locator('#sky').evaluate(async el=>{
-  const {drawSkyGrid}=await import('./sky-grid.js');
+  const {drawSkyGrid}=window.__isolatedSkyGrid;
   const dpr=el.width/el.clientWidth;
   const w=el.clientWidth,h=el.clientHeight;
   const probe=document.createElement('canvas');
