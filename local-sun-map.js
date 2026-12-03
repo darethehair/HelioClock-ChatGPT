@@ -1,8 +1,9 @@
 import {sunEvents,sunHorizontal} from './astronomy.js';
 import {solarDirectionEvents,solarBearingPath,localSolarSectors} from './local-sun-geometry.js';
 
-// Small self-contained Web Mercator slippy map. Standard OSM raster tiles,
-// requested only for the viewport (no API key, bulk download or prefetch).
+// Small self-contained Web Mercator slippy map. Request viewport tiles only:
+ // no speculative tile fetching, bulk downloads, or offline tile packaging.
+ // Satellite tiles are an experimental opt-in layer subject to Esri's terms.
 const MAX_Z=18,MIN_Z=2,TILE=256;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const wrapX=(x,world)=>((x%world)+world)%world;
@@ -20,10 +21,10 @@ const directionalColors={sunrise:'#eab94a',sunset:'#e27945',
  'nautical-dawn':'#7497ce','nautical-dusk':'#7497ce',
  'astronomical-dawn':'#b1a0d8','astronomical-dusk':'#b1a0d8'};
 export function createLocalSunMap({
- container,tileLayer,shadeCanvas,raysCanvas,observerDot,output,onObserverChange
+ container,tileLayer,shadeCanvas,raysCanvas,observerDot,output,onObserverChange,onBasemapChange
 }){
  let lat=49.19,lon=-98.10,mapCenter={lat,lon},z=11;
- let mode='both',mapInitialized=false;
+ let mode='both',basemap='street',mapInitialized=false;
  let lineOptions={solar:true,civil:true,nautical:true,astronomical:true};
  let date=new Date(),tileSignature='',eventsKey='',events=[];
  let activePointers=new Map(),drag=null,pinch=null,scheduled=false;
@@ -71,7 +72,7 @@ export function createLocalSunMap({
   const left=center.x-w/2,top=center.y-h/2;
   const minX=Math.floor(left/TILE),maxX=Math.floor((left+w)/TILE);
   const minY=Math.max(0,Math.floor(top/TILE)),maxY=Math.min(world-1,Math.floor((top+h)/TILE));
-  const key=[z,minX,maxX,minY,maxY].join('/');
+  const key=[basemap,z,minX,maxX,minY,maxY].join('/');
   if(key===tileSignature){
    // Tile pixel offsets may change while the visible tile indices do not.
    for(const tile of tileLayer.children){
@@ -84,14 +85,16 @@ export function createLocalSunMap({
   const keep=new Set();
   for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){
    const identity=z+'/'+wrapX(x,world)+'/'+y;
-   const key=identity+'@'+x;
+   const key=basemap+':'+identity+'@'+x;
    keep.add(key);
    let img=[...tileLayer.children].find(el=>el.dataset.key===key);
    if(!img){
     img=document.createElement('img');img.alt='';img.draggable=false;
     img.loading='lazy';img.decoding='async';img.className='local-sun-tile';
     img.dataset.key=key;img.dataset.x=String(x);img.dataset.y=String(y);
-    img.src='https://tile.openstreetmap.org/'+identity+'.png';
+    img.src=basemap==='satellite'
+     ?'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+wrapX(x,world)
+     :'https://tile.openstreetmap.org/'+identity+'.png';
     img.addEventListener('error',()=>{img.classList.add('tile-error')});
     tileLayer.appendChild(img);
    }
@@ -238,11 +241,18 @@ export function createLocalSunMap({
   draw:renderLater,
   setDate(value){if(+date!==+value){date=value;renderLater()}},
   setMode(value){mode=value;renderLater()},
+  setBasemap(value){
+   const next=value==='satellite'?'satellite':'street';
+   if(next===basemap)return;
+   basemap=next;tileSignature='';
+   tileLayer.replaceChildren();onBasemapChange?.(basemap);
+   renderLater();
+  },
   setLineOption(group,enabled){if(group in lineOptions){lineOptions[group]=!!enabled;renderLater()}},
   setObserver:updateObserver,
   getObserver:()=>({lat,lon}),
   centerOnObserver(){setCenter({lat,lon})},
   zoom(delta){setZoom(z+delta)},
-  getState:()=>({zoom:z,center:mapCenter,observer:{lat,lon},initialized:mapInitialized})
+  getState:()=>({zoom:z,center:mapCenter,observer:{lat,lon},basemap,initialized:mapInitialized})
  };
 }
