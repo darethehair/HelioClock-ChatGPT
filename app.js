@@ -661,9 +661,26 @@ function sky(){
   c.scale(state.skyZoom,state.skyZoom);
   c.translate(-w/2,-h/2);
   paintRectAtmosphere(c,w,h,skySun,{black:state.skyLight==='black',heading:state.skyHeading});
- }else fillSkyBackground(c,w,h,skySun.alt);
+ }else{
+  // The polar sky occupies a circular viewport, not the rectangular canvas.
+  // Clear the outside area to true black, then paint the atmosphere only
+  // inside the displayed dome, including the expanded below-horizon circle.
+  c.fillStyle='#000000';c.fillRect(0,0,w,h);
+  c.save();c.beginPath();
+  c.arc(X+state.skyPanX,Y+state.skyPanY+polarOffset,rad*visibleRadiusFactor,0,2*PI);
+  c.clip();
+  fillSkyBackground(c,w,h,skySun.alt);
+  c.restore();
+ }
  $('sky-light-status').textContent=state.skyLight==='black'?'Pure black background':(skySun.alt>=0?'Daylight':skySun.alt>=-6?'Civil twilight':skySun.alt>=-12?'Nautical twilight':skySun.alt>=-18?'Astronomical twilight':'Night')+' · Sun '+skySun.alt.toFixed(1)+'°';
  c.save();
+ if(!rectSky){
+  // Do not allow stars, grids or decorative objects to colour outside the
+  // polar boundary. The clip is in screen coordinates before the pan transform.
+  c.beginPath();
+  c.arc(X+state.skyPanX,Y+state.skyPanY+polarOffset,rad*visibleRadiusFactor,0,2*PI);
+  c.clip();
+ }
  // The background remains fixed; all polar sky geometry, stars, ecliptic,
  // Milky Way and annotations share this one translated coordinate frame.
  if(state.skyProjection==='polar'){
