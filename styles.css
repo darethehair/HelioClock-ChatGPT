@@ -890,12 +890,6 @@ button:focus-visible,input:focus-visible{outline:2px solid #f9d08a;outline-offse
 .local-sun-attribution{position:absolute;z-index:6;right:6px;bottom:4px;
  font-size:9px;color:#243746;background:#ffffffbd;padding:2px 5px;border-radius:2px}
 .local-sun-attribution a{color:#174d78}
-.local-sun-attribution{max-width:calc(100% - 16px);line-height:1.35}
-.local-sun-attribution span[hidden]{display:none!important}
-.local-sun-map-stage[data-basemap="satellite"]{background:#283c38}
-.local-sun-map-stage[data-basemap="satellite"] .local-sun-map-tiles{filter:brightness(.83)}
-.local-sun-map-stage[data-basemap="satellite"] .local-sun-tile.tile-error{background:#39494d}
-
 .local-sun-readout{margin-top:9px;font-size:11px;color:#c4e6fa;line-height:1.6}
 .local-sun-help{font-size:10px;color:#9bb0c6;margin-top:5px}
 .local-sun-panel:fullscreen{display:flex;flex-direction:column;
