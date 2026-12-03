@@ -3086,3 +3086,20 @@ test('Observing Overview shows a real daily altitude plot and reversible fullscr
  await expect.poll(()=>page.evaluate(()=>document.fullscreenElement)).toBeNull();
  expect(errors).toEqual([]);
 });
+
+
+test('Polar daylight sky keeps the canvas outside the dome black at normal and extended zoom',async({page})=>{
+ await page.goto('http://127.0.0.1:8765/');
+ await page.locator('[data-sky-projection="polar"]').click();
+ await page.locator('[data-sky-light="daylight"]').click();
+ const corners=()=>page.locator('#sky').evaluate(el=>{
+  const dpr=el.width/el.clientWidth,c=el.getContext('2d');
+  const w=el.clientWidth,h=el.clientHeight;
+  const sample=(x,y)=>[...c.getImageData(Math.round(x*dpr),Math.round(y*dpr),1,1).data].slice(0,3);
+  return {outer:[[5,5],[w-6,5],[5,h-6],[w-6,h-6]].map(([x,y])=>sample(x,y)),
+   centre:sample(w/2,h/2)};
+ });
+ await expect.poll(async()=>{const p=await corners();return p.outer.every(rgb=>rgb.every(v=>v===0))}).toBe(true);
+ await page.locator('#sky-zoom').evaluate(el=>{el.value='0.5';el.dispatchEvent(new Event('input',{bubbles:true}))});
+ await expect.poll(async()=>{const p=await corners();return p.outer.every(rgb=>rgb.every(v=>v===0))}).toBe(true);
+});
