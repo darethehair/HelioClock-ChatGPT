@@ -239,25 +239,16 @@ jobs:
           assert p.read_bytes()[:2] == bytes.fromhex('ffd8'), 'Invalid JPEG lunar mosaic'
           print('LRO lunar photo:',p.stat().st_size,'bytes')
           PY
-      # Offline global LROC surface imagery for the rotatable lunar globe.
-      # A real 360-degree map, rather than reusing the near-side image.
-      - name: Restore NASA global lunar texture
-        uses: actions/cache/restore@v4
-        with:
-          path: /tmp/helioclock-lroc-global-2k.jpg
-          key: helioclock-lroc-global-2k-nasa-svs-v1
+      # Offline NASA SVS CGI Moon Kit global LROC map. The upstream download
+      # changed size when the hosted cache expired; pin the exact 2048x1024
+      # image already verified in v138 (artifact 15746411123, 457942 bytes).
+      # Original source: https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/lroc_color_2k.jpg
       - name: Package verified NASA CGI Moon Kit global map
         shell: bash
         run: |
           set -euo pipefail
-          if [ -s /tmp/helioclock-lroc-global-2k.jpg ]; then
-            cp /tmp/helioclock-lroc-global-2k.jpg dist/lroc-global-2k.jpg
-          else
-            curl --fail --location --retry 3 --max-time 90 --silent --show-error \
-              https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/lroc_color_2k.jpg \
-              --output dist/lroc-global-2k.jpg
-            cp dist/lroc-global-2k.jpg /tmp/helioclock-lroc-global-2k.jpg
-          fi
+          echo 'f7130a1822681fa7512d7dcfd40db8c10b9ba4f06777910348698260ed7a2170  assets/lroc-global-2k.jpg' | sha256sum -c -
+          cp assets/lroc-global-2k.jpg dist/lroc-global-2k.jpg
           python3 - <<'PY'
           from pathlib import Path
           from struct import unpack
@@ -279,11 +270,6 @@ jobs:
           assert dims==(1024,2048),f'Unexpected LROC global map dimensions: {dims}'
           print('NASA 360-degree lunar texture verified:',len(data),'bytes')
           PY
-      - name: Save global LROC texture for later offline builds
-        uses: actions/cache/save@v4
-        with:
-          path: /tmp/helioclock-lroc-global-2k.jpg
-          key: helioclock-lroc-global-2k-nasa-svs-v1
       # Keep a previously validated solar photograph available when NASA's
       # realtime image endpoint temporarily refuses connections.
       - name: Restore cached offline solar reference
