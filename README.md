@@ -133,6 +133,7 @@ Release highlights are curated in [`release-notes.json`](release-notes.json). Wh
 
 | Release | Highlights |
 | --- | --- |
+| **v139** | Isolate service-worker caches by installation path; preserve sibling applications’ offline caches and tabs, restrict navigation and asset interception to HelioClock, and use only the active HelioClock cache for offline fallback. |
 | **v138** | Keep the polar Sky Compass canvas black outside the circular dome in daylight, including expanded below-horizon zoom; isolate rectangular azimuth-grid pixel regressions from moving sky objects and bundle their test probe correctly. |
 | **v137** | Remove experimental Esri satellite tiles and background selector from Local Sun Map pending a properly licensed imagery source. Retain OpenStreetMap street tiles, sunrise/twilight overlays and persistent map controls. |
 | **v136** | Add experimental Street / Satellite basemap choice to Local Sun Map using Esri World Imagery: preserves solar and twilight overlays, zoom, map observer, provider attribution, and saved background preference. Satellite access requires internet and is subject to Esri imagery licensing and availability. |

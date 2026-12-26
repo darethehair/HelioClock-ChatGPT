@@ -2,6 +2,10 @@
   "description": "Curated HelioClock release highlights; add one entry whenever the application version changes. README milestone table is generated from these entries.",
   "releases": [
     {
+      "version": "v139",
+      "summary": "Isolate service-worker caches by installation path; preserve sibling applications’ offline caches and tabs, restrict navigation and asset interception to HelioClock, and use only the active HelioClock cache for offline fallback."
+    },
+    {
       "version": "v138",
       "summary": "Keep the polar Sky Compass canvas black outside the circular dome in daylight, including expanded below-horizon zoom; isolate rectangular azimuth-grid pixel regressions from moving sky objects and bundle their test probe correctly."
     },
